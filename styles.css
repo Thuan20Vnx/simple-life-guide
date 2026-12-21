@@ -1041,6 +1041,41 @@ html[data-theme="dark"] .icon-frame {
 }
 html[data-theme="dark"] .bag-pill.in-bag { color: #34d399; }
 .save-editor-main { padding-bottom: 115px; }
+
+/* God Mode / Invincibility Highlight Banner */
+.godmode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.godmode-banner.is-on {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.13) 0%, var(--glass-bg-strong) 100%);
+}
+.godmode-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.godmode-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.godmode-banner.is-on .godmode-title svg { color: var(--success); }
+.godmode-desc { font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
+.actor-god-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .picker-main-btn {
   flex: 1;
   min-width: 0;

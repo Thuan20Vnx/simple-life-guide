@@ -66,6 +66,7 @@
     {
       title: "Trạng thái & Điều kiện đặc biệt",
       items: [
+        { id: 100, name: "Chế độ Bất tử / Vô địch (God Mode)", desc: "BẬT = miễn nhiễm 100% sát thương quái/boss, đạn xuyên qua người và không dính trạng thái từ đòn đánh (không kích hoạt cờ ZAKO)." },
         { id: 490, name: "Lời hứa: Không được bị thương", desc: "Trạng thái lời hứa với Em gái (nếu giữ nguyên không bị thương sẽ nhận thưởng)." },
         { id: 447, name: "Trạng thái Anh trai gà mờ", desc: "BẬT kích hoạt trạng thái debuff 'Anh trai gà mờ' (State #16)." },
         { id: 151, name: "Trạng thái Toàn thân bốc mùi", desc: "BẬT kích hoạt trạng thái bốc mùi (State #60); TẮT để xóa sạch mùi." },
@@ -481,6 +482,23 @@
   function renderOverview() {
     const p = state.data.party || {};
     const curWeather = Number(getVar(60, 0));
+    const isGod = getSw(100);
+    const godBanner = `
+      <div class="godmode-banner glass-surface ${isGod ? "is-on" : ""}">
+        <div class="godmode-info">
+          <div class="godmode-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Chế độ Bất tử / Vô địch</span>
+            <span class="badge ${isGod ? "success" : ""}">${isGod ? "ĐANG BẬT · S[100]" : "S[100]"}</span>
+          </div>
+          <div class="godmode-desc">Miễn nhiễm 100% sát thương quái &amp; boss, xuyên đạn và không bị dính trạng thái từ đòn đánh (không dính cờ Gà mờ / ZAKO).</div>
+        </div>
+        <label class="switch" style="flex-shrink:0">
+          <input type="checkbox" data-godmode-toggle ${isGod ? "checked" : ""}>
+          <span class="slider"></span>
+        </label>
+      </div>
+    `;
     const financeBody = `
       <div class="field">
         <label>Tiền (Gold / Yen) <span class="var-tag">party._gold</span></label>
@@ -530,6 +548,7 @@
       </div>
     `;
     return `
+      ${godBanner}
       <div class="editor-grid">
         ${renderAccCard({ id: "ov_finance", title: "Tài chính &amp; Thời gian", metaHtml: `<span class="badge accent">${Number(p._gold || 0).toLocaleString()} G</span>`, bodyHtml: financeBody })}
         ${renderAccCard({ id: "ov_imouto", title: "Tên gọi &amp; Chỉ số Em gái", metaHtml: `<span class="badge" style="color:var(--accent-pink)">Imouto</span>`, bodyHtml: imoutoBody })}
@@ -567,8 +586,8 @@
           return renderAccCard({
             id: `actor_${aid}`,
             title: label,
-            metaHtml: `<span class="badge">LV ${a._level || 1}</span>`,
-            actionsHtml: `<button class="glass-btn sm" data-actor-heal="${aid}">Hồi đầy HP/MP</button>`,
+            metaHtml: `<span class="badge">LV ${a._level || 1}</span>${aid === 1 && getSw(100) ? `<span class="badge success">Bất tử</span>` : ""}`,
+            actionsHtml: `${aid === 1 ? `<label class="actor-god-pill" title="Bật/Tắt Bất tử (S[100])"><span>Bất tử</span><span class="switch"><input type="checkbox" data-godmode-toggle ${getSw(100) ? "checked" : ""}><span class="slider"></span></span></label>` : ""}<button class="glass-btn sm" data-actor-heal="${aid}">Hồi đầy HP/MP</button>`,
             bodyHtml,
           });
         }).join("")}
@@ -1467,6 +1486,21 @@
         window.scrollTo(0, Math.min(sy, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)));
       });
     });
+
+    // God Mode (Switch 100 — official QJ.MPMZ.tl.ex_isPlayerMuteki switch)
+    container.querySelectorAll("[data-godmode-toggle]").forEach((el) => el.addEventListener("change", () => {
+      const on = el.checked;
+      setSw(100, on);
+      if (on) {
+        const leader = (state.data.actors?._data || []).find((a) => a && a._actorId === 1);
+        if (leader && Number(leader._hp || 0) <= 0) leader._hp = 999;
+      }
+      const sy = window.scrollY;
+      markDirty(ctx);
+      render(container, ctx);
+      window.scrollTo(0, sy);
+      ctx.toast(on ? "Đã bật chế độ Bất tử (Vô địch · S[100])! Nhớ bấm Lưu nhé." : "Đã tắt chế độ Bất tử.", "ok");
+    }));
 
     // Overview & Variable bindings
     const gIn = container.querySelector("[data-bind-gold]");
