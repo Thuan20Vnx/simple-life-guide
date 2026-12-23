@@ -8,6 +8,7 @@
   const TR = window.TextTranslator;
 
   const GROUP_META = {
+    deep: { vi: "Bí kíp mã nguồn", en: "Source Deep Guide", cn: "源码深度攻略", tw: "源碼深度攻略", ja: "ソース詳細攻略" },
     overview: { vi: "Tổng quan", en: "Overview", cn: "总览", tw: "總覽", ja: "概要" },
     catalog: { vi: "Vật phẩm & Trang bị", en: "Items & Gear", cn: "道具与装备", tw: "道具與裝備", ja: "アイテム・装備" },
     events: { vi: "Sự kiện & Thành tựu", en: "Events & Achievements", cn: "事件与成就", tw: "事件與成就", ja: "イベント・実績" },
@@ -15,7 +16,7 @@
   };
 
   const state = {
-    pageId: "Items",
+    pageId: "DeepUpgrades",
     query: "",
     rarityFilter: "all",
     viewMode: "cards", // "cards" | "table"
@@ -435,78 +436,188 @@
     `;
   }
 
+  function lookupDbObj(gameDb, kind, id) {
+    if (!gameDb) return null;
+    const key = kind === "item" ? "items" : kind === "weapon" ? "weapons" : kind === "armor" ? "armors" : kind === "state" ? "states" : "skills";
+    return (gameDb[key] || []).find((x) => Number(x.id) === Number(id)) || null;
+  }
+
+  function renderDeepPage(page, ctx) {
+    const q = state.query.trim().toLowerCase();
+    const { gameDb, lang } = ctx;
+    const sections = (page.sections || [])
+      .map((sec) => {
+        const cards = (sec.cards || []).filter((c) => {
+          if (!q) return true;
+          const refText = (c.refs || []).map((r) => {
+            const obj = lookupDbObj(gameDb, r.kind, r.id);
+            return `${r.kind}#${r.id} ${r.note || ""} ${obj?.names?.vi || ""} ${obj?.names?.en || ""} ${obj?.rawName || ""}`;
+          }).join(" ");
+          const hay = [c.badge, c.title, c.location, c.condition, c.summary, ...(c.steps || []), refText].filter(Boolean).join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+        return { ...sec, cards };
+      })
+      .filter((sec) => sec.cards.length > 0);
+
+    const total = sections.reduce((acc, s) => acc + s.cards.length, 0);
+    if (!total) {
+      return {
+        total: 0,
+        html: `<div class="empty-state glass-surface">Không tìm thấy mục nào khớp "<strong>${esc(state.query)}</strong>".</div>`,
+      };
+    }
+
+    const html = sections.map((sec) => `
+      <div class="section-block">
+        <div class="section-heading"><h2>${esc(sec.title)} <span class="badge">${sec.cards.length}</span></h2></div>
+        <div class="deep-grid stagger-cards">
+          ${sec.cards.map((c) => {
+            const tone = c.badgeTone || "accent";
+            const refsHtml = (c.refs || []).length ? `
+              <div class="deep-refs">
+                ${c.refs.map((r) => {
+                  const obj = lookupDbObj(gameDb, r.kind, r.id);
+                  const iconIdx = obj ? obj.iconIndex : 0;
+                  const rc = obj ? obj.rarityColor : "#94a3b8";
+                  const name = (obj && (obj.names?.[lang] || obj.names?.vi || obj.names?.en || obj.rawName)) || `${r.kind} #${r.id}`;
+                  const canAdd = obj && (r.kind === "item" || r.kind === "weapon" || r.kind === "armor") && Number(obj.iconIndex || 0) > 0;
+                  return `
+                    <div class="deep-ref-chip" ${obj ? `data-game-kind="${r.kind}" data-game-id="${r.id}"` : ""}>
+                      ${renderIconFrame(iconIdx, 22, rc, "sm")}
+                      <div class="deep-ref-info">
+                        <div class="deep-ref-name">${esc(name)} <span class="deep-ref-id">#${r.id}</span></div>
+                        ${r.note ? `<div class="deep-ref-note">${esc(r.note)}</div>` : ""}
+                      </div>
+                      ${canAdd ? `<button class="glass-btn xs" data-add-save="${r.kind}:${r.id}" title="Thêm vào Save">+ Save</button>` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : "";
+            const stepsHtml = (c.steps || []).length ? `
+              <ul class="deep-steps">
+                ${c.steps.map((st) => `<li>${esc(st)}</li>`).join("")}
+              </ul>
+            ` : "";
+            return `
+              <article class="deep-card glass-surface">
+                <div class="deep-card-head">
+                  <h3>${esc(c.title)}</h3>
+                  ${c.badge ? `<span class="badge ${esc(tone)}">${esc(c.badge)}</span>` : ""}
+                </div>
+                <div class="deep-meta-row">
+                  ${c.location ? `<div class="deep-meta-pill"><strong>Vị trí:</strong> ${esc(c.location)}</div>` : ""}
+                  ${c.condition ? `<div class="deep-meta-pill"><strong>Điều kiện:</strong> ${esc(c.condition)}</div>` : ""}
+                </div>
+                ${c.summary ? `<p class="deep-summary">${esc(c.summary)}</p>` : ""}
+                ${stepsHtml}
+                ${refsHtml}
+              </article>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    return { total, html };
+  }
+
   function render(container, ctx) {
-    const { guideData, lang } = ctx;
+    const { guideData, deepGuide, lang } = ctx;
     if (!guideData || !guideData.pages) {
       container.innerHTML = `<div class="empty-state glass-surface">Chưa có dữ liệu hướng dẫn.</div>`;
       return;
     }
 
     dishMetaLookup = new Map();
-    const pages = guideData.pages;
+    const deepPages = (deepGuide && Array.isArray(deepGuide.pages))
+      ? deepGuide.pages.map((p) => ({
+          ...p,
+          stats: { total: (p.sections || []).reduce((a, s) => a + (s.cards?.length || 0), 0) },
+        }))
+      : [];
+    const pages = [...deepPages, ...guideData.pages];
     const page = pages.find((p) => p.id === state.pageId) || pages[0];
     state.pageId = page.id;
-    const activeLang = pickLang(page, lang);
+    const isDeep = page.type === "deep";
+    const activeLang = isDeep ? lang : pickLang(page, lang);
 
-    const groups = ["overview", "catalog", "events", "system"].map((gid) => ({
-      id: gid,
-      label: getTitle(GROUP_META[gid], lang),
-      items: pages.filter((p) => p.group === gid),
-    }));
+    const groups = ["deep", "overview", "catalog", "events", "system"]
+      .map((gid) => ({
+        id: gid,
+        label: getTitle(GROUP_META[gid], lang),
+        items: pages.filter((p) => p.group === gid),
+      }))
+      .filter((g) => g.items.length > 0);
 
     const isCatalog = page.type === "items" || page.type === "dish" || page.type === "drops" || page.type === "status";
     const supportsRarity = page.type === "items" || page.type === "dish" || page.type === "drops";
-    const filteredSections = getFilteredItems(page, activeLang);
-    const totalShown = page.type === "drops"
-      ? filteredSections.reduce((a, s) => a + s.entries.reduce((b, e) => b + (e.dropItems?.length || 0), 0), 0)
-      : filteredSections.reduce((a, s) => a + s.entries.length, 0);
-    const fallbackBadge = activeLang !== lang
+    let totalShown = 0;
+    let bodyHtml = "";
+    let filteredSections = [];
+
+    if (isDeep) {
+      const res = renderDeepPage(page, ctx);
+      totalShown = res.total;
+      bodyHtml = res.html;
+    } else {
+      filteredSections = getFilteredItems(page, activeLang);
+      totalShown = page.type === "drops"
+        ? filteredSections.reduce((a, s) => a + s.entries.reduce((b, e) => b + (e.dropItems?.length || 0), 0), 0)
+        : filteredSections.reduce((a, s) => a + s.entries.length, 0);
+    }
+
+    const fallbackBadge = !isDeep && activeLang !== lang
       ? `<span class="badge warning">Hiển thị ${activeLang.toUpperCase()} (chưa có bản ${lang.toUpperCase()})</span>`
       : "";
-    const matchBadge = page.stats && page.stats.matched !== undefined
-      ? `<span class="badge success">${page.stats.matched}/${page.stats.total} icon chuẩn</span>`
-      : "";
+    const matchBadge = isDeep
+      ? `<span class="badge success">Chuẩn mã nguồn</span>`
+      : (page.stats && page.stats.matched !== undefined
+        ? `<span class="badge success">${page.stats.matched}/${page.stats.total} icon chuẩn</span>`
+        : "");
 
     const notesHtml = (page.notes || []).map((n) => {
       const nt = getTitle(n, activeLang);
       return nt ? `<div class="note-callout glass-surface">${esc(nt)}</div>` : "";
     }).join("");
 
-    let bodyHtml = "";
-    if (totalShown === 0) {
-      bodyHtml = `<div class="empty-state glass-surface">Không tìm thấy kết quả cho "<strong>${esc(state.query)}</strong>".</div>`;
-    } else if (page.id === "Notice") {
-      bodyHtml = renderNoticePage(filteredSections.flatMap((s) => s.entries), activeLang);
-    } else if (page.id === "Tips") {
-      bodyHtml = renderTipsPage(filteredSections.flatMap((s) => s.entries), activeLang);
-    } else if (isCatalog && state.viewMode === "table") {
-      bodyHtml = renderTableView(filteredSections, activeLang, page.type);
-    } else {
-      let itemCounter = 0;
-      bodyHtml = filteredSections.map((sec) => {
-        const secTitle = getTitle(sec.title, activeLang);
-        const showSecHeading = filteredSections.length > 1 || page.type === "events" || page.type === "drops";
-        let inner = "";
-        if (page.type === "items" || page.type === "dish") {
-          inner = `<div class="cards-grid stagger-cards">${sec.entries.map((e) => renderItemCard(e, activeLang, `dish_${itemCounter++}`)).join("")}</div>`;
-        } else if (page.type === "status") {
-          inner = `<div class="cards-grid stagger-cards">${sec.entries.map((e) => renderStatusCard(e, activeLang)).join("")}</div>`;
-        } else if (page.type === "drops") {
-          inner = `<div class="drops-grid stagger-cards">${sec.entries.map((e) => renderDropSourceCard(e, activeLang)).join("")}</div>`;
-        } else if (page.type === "events") {
-          inner = `<div class="events-list">${sec.entries.map((e) => renderEventCard(e, activeLang)).join("")}</div>`;
-        } else if (page.type === "achv") {
-          inner = `<div class="rich-stack">${sec.entries.map((e) => renderAchvCard(e, activeLang)).join("")}</div>`;
-        } else {
-          inner = `<div class="rich-stack">${sec.entries.map((e) => renderRichCard(e, activeLang, lang)).join("")}</div>`;
-        }
-        return `
-          <div class="section-block">
-            ${showSecHeading && secTitle ? `<div class="section-heading"><h2>${esc(secTitle)} <span class="badge">${sec.entries.length}</span></h2></div>` : ""}
-            ${inner}
-          </div>
-        `;
-      }).join("");
+    if (!isDeep) {
+      if (totalShown === 0) {
+        bodyHtml = `<div class="empty-state glass-surface">Không tìm thấy kết quả cho "<strong>${esc(state.query)}</strong>".</div>`;
+      } else if (page.id === "Notice") {
+        bodyHtml = renderNoticePage(filteredSections.flatMap((s) => s.entries), activeLang);
+      } else if (page.id === "Tips") {
+        bodyHtml = renderTipsPage(filteredSections.flatMap((s) => s.entries), activeLang);
+      } else if (isCatalog && state.viewMode === "table") {
+        bodyHtml = renderTableView(filteredSections, activeLang, page.type);
+      } else {
+        let itemCounter = 0;
+        bodyHtml = filteredSections.map((sec) => {
+          const secTitle = getTitle(sec.title, activeLang);
+          const showSecHeading = filteredSections.length > 1 || page.type === "events" || page.type === "drops";
+          let inner = "";
+          if (page.type === "items" || page.type === "dish") {
+            inner = `<div class="cards-grid stagger-cards">${sec.entries.map((e) => renderItemCard(e, activeLang, `dish_${itemCounter++}`)).join("")}</div>`;
+          } else if (page.type === "status") {
+            inner = `<div class="cards-grid stagger-cards">${sec.entries.map((e) => renderStatusCard(e, activeLang)).join("")}</div>`;
+          } else if (page.type === "drops") {
+            inner = `<div class="drops-grid stagger-cards">${sec.entries.map((e) => renderDropSourceCard(e, activeLang)).join("")}</div>`;
+          } else if (page.type === "events") {
+            inner = `<div class="events-list">${sec.entries.map((e) => renderEventCard(e, activeLang)).join("")}</div>`;
+          } else if (page.type === "achv") {
+            inner = `<div class="rich-stack">${sec.entries.map((e) => renderAchvCard(e, activeLang)).join("")}</div>`;
+          } else {
+            inner = `<div class="rich-stack">${sec.entries.map((e) => renderRichCard(e, activeLang, lang)).join("")}</div>`;
+          }
+          return `
+            <div class="section-block">
+              ${showSecHeading && secTitle ? `<div class="section-heading"><h2>${esc(secTitle)} <span class="badge">${sec.entries.length}</span></h2></div>` : ""}
+              ${inner}
+            </div>
+          `;
+        }).join("");
+      }
     }
 
     const rarityChips = supportsRarity ? `
@@ -561,7 +672,7 @@
             <div class="panel-header-top">
               <div class="page-title-block">
                 <h1>${esc(getTitle(page.title, lang))} ${matchBadge} ${fallbackBadge}</h1>
-                <p class="page-subtitle">Nguồn dữ liệu: <a href="https://guide.nlch.io/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">guide.nlch.io</a> · Hiển thị ${totalShown} mục</p>
+                <p class="page-subtitle">${isDeep ? `${esc(page.subtitle || "Trích xuất trực tiếp từ mã nguồn game")} · Hiển thị ${totalShown} mục` : `Nguồn dữ liệu: <a href="https://guide.nlch.io/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">guide.nlch.io</a> · Hiển thị ${totalShown} mục`}</p>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 ${viewToggle}

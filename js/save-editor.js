@@ -927,6 +927,8 @@
       const isInherentArmor = kind === "armor" && baseDur.dur < 0;
       const unbreak = SE.isEquipUnbreakable(inst, kind, base);
       const corrupted = SE.isEquipCorruptedDurability(inst, kind);
+      const noDestroy = kind === "armor" && SE.isEquipNoSelfDestruct(inst);
+      const selfDestructHint = kind === "armor" ? (SE.SELF_DESTRUCT_ARMOR_INFO?.[Number(baseId)] || "") : "";
       const hasDur = !isInherentArmor && Number(inst.durMax || -1) > 0 && Number(inst.durability || 0) > 0;
       const params = inst.params || [0, 0, 0, 0, 0, 0, 0, 0];
       const displayName = String(inst.name || (base ? base.names.vi : `#${inst.id}`))
@@ -935,7 +937,9 @@
 
       let durMarkup = "";
       if (isInherentArmor) {
-        durMarkup = `<span style="color:var(--text-muted)">Trang bị mặc định không hao mòn</span>`;
+        durMarkup = selfDestructHint
+          ? `<span class="badge ${noDestroy ? "success" : "warning"}" style="white-space:normal">${noDestroy ? "Đã chống tự hủy" : esc(selfDestructHint)}</span>`
+          : `<span style="color:var(--text-muted)">Trang bị mặc định không hao mòn</span>`;
         if (corrupted) {
           durMarkup += `<button class="glass-btn sm" data-fix-dur="${kind}:${inst.id}">Sửa cờ lỗi</button>`;
         }
@@ -948,6 +952,23 @@
       } else {
         durMarkup = `<span style="color:var(--text-muted)">Độ bền: ${inst.durability}/${inst.durMax}</span><button class="glass-btn sm" data-fix-dur="${kind}:${inst.id}">Sửa đầy</button>`;
       }
+
+      const togglesMarkup = `
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          ${kind === "armor" ? `
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;cursor:pointer" title="Tự giữ & đeo lại khi game tự hủy trang bị (qua ngày đổi thời tiết, hồi sinh, vỡ heo đất...). Gỡ thủ công trong túi vẫn hoạt động bình thường.">
+              <span>Không tự phá hủy</span>
+              <span class="switch"><input type="checkbox" data-eq-nodestroy="${inst.id}" ${noDestroy ? "checked" : ""}><span class="slider"></span></span>
+            </label>
+          ` : ""}
+          ${isInherentArmor ? "" : `
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;cursor:pointer">
+              <span>Bất hoại</span>
+              <span class="switch"><input type="checkbox" data-eq-unbreak="${kind}:${inst.id}" ${unbreak ? "checked" : ""}><span class="slider"></span></span>
+            </label>
+          `}
+        </div>
+      `;
 
       return `
         <div class="editor-card glass-surface" style="padding:13px 14px;gap:10px">
@@ -973,12 +994,7 @@
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px">
               ${durMarkup}
             </div>
-            ${isInherentArmor ? `<span class="badge success">Bất hoại</span>` : `
-              <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;cursor:pointer">
-                <span>Bất hoại</span>
-                <span class="switch"><input type="checkbox" data-eq-unbreak="${kind}:${inst.id}" ${unbreak ? "checked" : ""}><span class="slider"></span></span>
-              </label>
-            `}
+            ${togglesMarkup}
           </div>
         </div>
       `;
@@ -986,6 +1002,7 @@
 
     const corruptedWeapons = weapons.filter((w) => SE.isEquipCorruptedDurability(w, "weapon"));
     const corruptedArmors = armors.filter((a) => SE.isEquipCorruptedDurability(a, "armor"));
+    const vulnerableArmors = armors.filter((a) => SE.SELF_DESTRUCT_ARMOR_INFO?.[Number(a.baseItemId || a.id)] && !SE.isEquipNoSelfDestruct(a));
     const pickedEq = renderEquipPickerRows(ctx);
     const groupDefs = state.equipPickKind === "weapon" ? WEAPON_GROUPS : ARMOR_GROUPS;
 
@@ -997,11 +1014,16 @@
       bodyHtml: weapons.length ? weapons.map((w) => renderIndCard("weapon", w)).join("") : `<div style="color:var(--text-muted);font-size:13px">Chưa có vũ khí nào.</div>`,
     });
 
+    const armorsActions = [
+      corruptedArmors.length ? `<button class="glass-btn sm primary" id="fixAllCorruptedArmorsBtn">Sửa ${corruptedArmors.length} giáp lỗi</button>` : "",
+      vulnerableArmors.length ? `<button class="glass-btn sm accent-tint" id="protectAllSelfDestructBtn" title="Bật Không tự phá hủy cho Búp bê thời tiết, Lông Vũ Phượng Hoàng, Heo Đất, Khoai Tây Chiên…">Chống tự hủy (${vulnerableArmors.length})</button>` : "",
+    ].filter(Boolean).join("");
+
     const armorsCard = renderAccCard({
       id: "eq_armors",
       title: `Trang bị / Giáp đang có (${armors.length})`,
       metaHtml: `<span class="badge">YEP_ItemCore</span>`,
-      actionsHtml: corruptedArmors.length ? `<button class="glass-btn sm primary" id="fixAllCorruptedArmorsBtn">Sửa ${corruptedArmors.length} giáp lỗi</button>` : "",
+      actionsHtml: armorsActions,
       bodyHtml: armors.length ? armors.map((a) => renderIndCard("armor", a)).join("") : `<div style="color:var(--text-muted);font-size:13px">Chưa có trang bị nào.</div>`,
     });
 
@@ -1675,6 +1697,37 @@
         ctx.toast(el.checked ? "Đã bật Bất hoại (∞) cho trang bị!" : "Đã tắt Bất hoại và khôi phục độ bền gốc.", "ok");
       }
     }));
+    container.querySelectorAll("[data-eq-nodestroy]").forEach((el) => el.addEventListener("change", () => {
+      const id = Number(el.dataset.eqNodestroy);
+      const inst = findInd("armor", id);
+      if (inst) {
+        const base = findBaseItem(ctx.gameDb, "armor", inst.baseItemId || inst.id);
+        const sy = window.scrollY;
+        SE.setEquipNoSelfDestruct(inst, "armor", base, el.checked);
+        markDirty(ctx);
+        render(container, ctx);
+        window.scrollTo(0, sy);
+        ctx.toast(el.checked ? "Đã bật Không tự phá hủy! Gỡ thủ công vẫn bình thường." : "Đã tắt Không tự phá hủy.", "ok");
+      }
+    }));
+    const protectAllBtn = container.querySelector("#protectAllSelfDestructBtn");
+    if (protectAllBtn) protectAllBtn.addEventListener("click", () => {
+      let n = 0;
+      for (const a of (state.data.armors || [])) {
+        if (!a) continue;
+        const bid = Number(a.baseItemId || a.id);
+        if (SE.SELF_DESTRUCT_ARMOR_INFO?.[bid] && !SE.isEquipNoSelfDestruct(a)) {
+          const base = findBaseItem(ctx.gameDb, "armor", bid);
+          SE.setEquipNoSelfDestruct(a, "armor", base, true);
+          n++;
+        }
+      }
+      const sy = window.scrollY;
+      markDirty(ctx);
+      render(container, ctx);
+      window.scrollTo(0, sy);
+      ctx.toast(`Đã bật Không tự phá hủy cho ${n} trang bị dễ biến mất!`, "ok");
+    });
     const fixAllW = container.querySelector("#fixAllCorruptedWeaponsBtn");
     if (fixAllW) fixAllW.addEventListener("click", () => {
       let n = 0;

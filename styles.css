@@ -1582,3 +1582,116 @@ html[data-theme="dark"] .toast.ok { color: #34d399; }
   .var-row-input { width: 100%; }
   .sticky-save-status span:last-child { max-width: 115px; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Source-Verified Deep Guide Cards */
+.deep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
+}
+.deep-card {
+  border-radius: var(--radius-xl);
+  padding: 16px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.deep-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.deep-card-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  flex: 1 1 180px;
+}
+.deep-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.deep-meta-pill {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  background: var(--pill-track);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  padding: 7px 10px;
+}
+.deep-meta-pill strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.deep-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+.deep-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.deep-refs {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider);
+}
+.deep-ref-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--divider);
+  cursor: pointer;
+  transition: transform 110ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+}
+.deep-ref-chip:hover {
+  border-color: var(--accent);
+}
+.deep-ref-chip:active {
+  transform: scale(0.985);
+}
+.deep-ref-info {
+  flex: 1;
+  min-width: 0;
+}
+.deep-ref-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deep-ref-id {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.deep-ref-note {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+@media (max-width: 640px) {
+  .deep-grid { grid-template-columns: 1fr; }
+  .deep-card { padding: 14px 14px; border-radius: var(--radius-lg); }
+}

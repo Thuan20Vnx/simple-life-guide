@@ -570,6 +570,44 @@
     return inst;
   }
 
+  const SELF_DESTRUCT_ARMOR_INFO = {
+    26: "Tự hủy sau khi hồi sinh",
+    37: "Vỡ mất khi bị quái đánh hỏng",
+    50: "Biến mất khi hải âu ăn hết độ bền",
+    81: "Biến mất khi kiếm linh bị hạ gục",
+    125: "Biến mất sau 1 ngày (gọi Nắng Gắt)",
+    126: "Biến mất sau 1 ngày (gọi Nắng Đẹp)",
+    127: "Biến mất sau 1 ngày (gọi Trời Mây)",
+    128: "Biến mất sau 1 ngày (gọi Trời Mưa)",
+  };
+
+  const NO_DESTROY_START = "/*SL_NO_DESTROY*/";
+  const NO_DESTROY_END = "/*END_SL_NO_DESTROY*/";
+  const NO_DESTROY_RE = /\n?\/\*SL_NO_DESTROY\*\/[\s\S]*?\/\*END_SL_NO_DESTROY\*\//g;
+  const NO_DESTROY_SNIPPET =
+    `${NO_DESTROY_START}\n` +
+    `setTimeout(()=>{try{if(!item||!$gameParty||$gameParty.hasItem(item,true))return;if(typeof Scene_Shop!=="undefined"&&SceneManager._scene instanceof Scene_Shop)return;if(typeof item.durMax==="number"&&item.durMax>0&&item.durMax<114514&&Number(item.durability)<=0)item.durability=item.durMax;if(DataManager.isArmor(item)){if(!$dataArmors[item.id])$dataArmors[item.id]=item;$gameParty._armors[item.id]=1;}else if(DataManager.isWeapon(item)){if(!$dataWeapons[item.id])$dataWeapons[item.id]=item;$gameParty._weapons[item.id]=1;}const act=a||$gameParty.leader();if(act&&DataManager.isArmor(item)){const s=act.equips().findIndex((e,k)=>k>=1&&!e);if(s>0)act.changeEquip(s,item);}}catch(_){}},0);\n` +
+    `${NO_DESTROY_END}`;
+
+  function isEquipNoSelfDestruct(inst) {
+    return Boolean(inst && typeof inst.customOnRemoveEquipEval === "string" && inst.customOnRemoveEquipEval.includes(NO_DESTROY_START));
+  }
+
+  function setEquipNoSelfDestruct(inst, kind, base, enabled) {
+    if (!inst) return;
+    if (!inst._templateFingerprint && base) {
+      const fp = computeTemplateFingerprint(base, kind);
+      if (fp) inst._templateFingerprint = fp;
+    }
+    const raw = typeof inst.customOnRemoveEquipEval === "string" ? inst.customOnRemoveEquipEval : "";
+    const cleaned = raw.replace(NO_DESTROY_RE, "").trim();
+    if (enabled) {
+      inst.customOnRemoveEquipEval = cleaned ? `${cleaned}\n${NO_DESTROY_SNIPPET}` : NO_DESTROY_SNIPPET;
+    } else {
+      inst.customOnRemoveEquipEval = cleaned || null;
+    }
+  }
+
   function isAndroidNative() {
     return Boolean(window.AndroidSaveBridge && typeof window.AndroidSaveBridge.isAndroid === "function" && window.AndroidSaveBridge.isAndroid());
   }
@@ -587,6 +625,9 @@
     isEquipCorruptedDurability,
     setEquipUnbreakable,
     repairEquipDurability,
+    SELF_DESTRUCT_ARMOR_INFO,
+    isEquipNoSelfDestruct,
+    setEquipNoSelfDestruct,
     createIndependentInstance,
     isAndroidNative,
   };

@@ -15,6 +15,7 @@
     theme: localStorage.getItem("sl_theme") || "light",
     gameDb: null,
     guideData: null,
+    deepGuide: null,
   };
 
   function applyTheme(theme) {
@@ -185,6 +186,7 @@
     return {
       gameDb: appState.gameDb,
       guideData: appState.guideData,
+      deepGuide: appState.deepGuide,
       lang: appState.lang,
       toast,
       reloadData: loadAllData,
@@ -433,6 +435,27 @@
       });
     }
 
+    if (appState.deepGuide && Array.isArray(appState.deepGuide.pages) && q.length >= 2 && hits.length < 40) {
+      for (const page of appState.deepGuide.pages) {
+        for (const sec of page.sections || []) {
+          for (const card of sec.cards || []) {
+            const hay = [card.title, card.location, card.condition, card.summary, ...(card.steps || [])].filter(Boolean).join(" ").toLowerCase();
+            if (hay.includes(q)) {
+              hits.push({
+                type: "guide",
+                pageId: page.id,
+                title: card.title,
+                sub: `Bí kíp · ${page.title?.[lang] || page.title?.vi || page.id}`,
+              });
+              if (hits.length >= 42) break;
+            }
+          }
+          if (hits.length >= 42) break;
+        }
+        if (hits.length >= 42) break;
+      }
+    }
+
     if (appState.guideData && q.length >= 2 && hits.length < 40) {
       for (const page of appState.guideData.pages || []) {
         if (page.type !== "events") continue;
@@ -482,12 +505,14 @@
   }
 
   async function loadAllData() {
-    const [dbRes, guideRes] = await Promise.all([
+    const [dbRes, guideRes, deepRes] = await Promise.all([
       fetch("./data/game-db.json"),
       fetch("./data/guide-data.json"),
+      fetch("./data/deep-guide.json").catch(() => null),
     ]);
     appState.gameDb = await dbRes.json();
     appState.guideData = await guideRes.json();
+    appState.deepGuide = deepRes && deepRes.ok ? await deepRes.json() : null;
     window.IconRenderer.configure(appState.gameDb.native64Ids);
     renderActiveView(0);
   }

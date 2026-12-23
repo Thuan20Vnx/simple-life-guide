@@ -1,0 +1,550 @@
+{
+  "version": "1.5.7+rev.2",
+  "source": "Game Source Code (QJ-MPMZLib, Map001-073, CommonEvents, Enemies, Armors, Weapons)",
+  "pages": [
+    {
+      "id": "DeepUpgrades",
+      "group": "deep",
+      "type": "deep",
+      "title": {
+        "vi": "Unit I Nexus & Nâng cấp",
+        "en": "Unit I Nexus & Upgrades",
+        "cn": "初号机枢与装备升级"
+      },
+      "subtitle": "Trích xuất trực tiếp từ mã nguồn game (CE#330, QJ-MPMZLib-Player, GearEffects, dingk_LootTables)",
+      "notes": [
+        {
+          "vi": "Tất cả vật phẩm bên dưới đều có thể bấm trực tiếp vào thẻ để xem chỉ số chi tiết hoặc bấm + Save để thêm ngay vào file save đang mở."
+        }
+      ],
+      "sections": [
+        {
+          "title": "1. Unit I Nexus — Cách lấy & Toàn bộ nhánh nâng cấp",
+          "cards": [
+            {
+              "badge": "Trang bị lõi",
+              "badgeTone": "accent",
+              "title": "Cách lấy Unit I Nexus (Armor #100)",
+              "location": "Map018 Đường Dạo Mạo Hiểm (36, 13) → Map009 Nibelungen",
+              "condition": "Không cần nhiệm vụ trước — chỉ cần đi vào Vực Sâu",
+              "summary": "Bước sang lối đi phía Đông tại Map018 (Đường Dạo Mạo Hiểm) tọa độ (36, 13) để tiến vào Map009 (Nibelungen / 尼伯龙根). Tương tác với cỗ máy Mecha cổ đại ở giữa bản đồ (16, 7) → sẽ xuất hiện điểm thu thập phát sáng ở (16, 9) → nhặt nhận ngay Unit I Nexus.",
+              "steps": [
+                "Tính năng có sẵn ngay khi đeo (chưa cần nâng cấp): Mở khóa Bản đồ nhỏ (Minimap), Bản đồ Thế giới (StandaloneMap) và hiển thị Tọa độ nhân vật.",
+                "Cách kích hoạt nâng cấp (CE#330): Phải ĐANG ĐEO Unit I Nexus trên người VÀ đang ở ngoài nhà (trong Vực Sâu). Hệ thống UnitINexusCheck tự kiểm tra mỗi ~1.5 giây (90 frame) và tự bật hoạt cảnh nâng cấp ngay khi đủ điều kiện.",
+                "Thứ tự nâng cấp: Có thể nâng 3 mô-đun theo bất kỳ thứ tự nào. Mỗi lần nâng tăng +1 cấp La Mã (Ⅰ → Ⅱ → Ⅲ → Ⅳ) và đổi màu phẩm chất mỗi 2 cấp (mức tối đa thiết kế sẵn là cấp 8 cho các bản cập nhật sau)."
+              ],
+              "refs": [
+                { "kind": "armor", "id": 100, "note": "Trang bị chính cần đeo" }
+              ]
+            },
+            {
+              "badge": "Nhánh 1/3 · Tiêu hao",
+              "badgeTone": "warning",
+              "title": "Nâng cấp: Phát Hiện Di Vật (Skill #22)",
+              "location": "Kích hoạt tự động khi đang ở trong Vực Sâu",
+              "condition": "Đang đeo Unit I Nexus (#100) + CẦM TRÊN TAY vũ khí Unit 2 (#52)",
+              "summary": "Hiển thị số lượng vật phẩm thu thập, cỏ cao có đồ ẩn và quái vật còn lại trên bản đồ hiện tại — cực kỳ hữu ích khi đi farm rương và nguyên liệu.",
+              "steps": [
+                "Điều kiện bắt buộc: Phải trang bị Unit 2 (Weapon #52) vào ô Vũ khí chính (không chỉ để trong balo!) cùng lúc đang đeo Unit I Nexus.",
+                "⚠ Lưu ý tiêu hao: Sau khi hợp nhất xong, khẩu Unit 2 (#52) sẽ bị tiêu hao mất và tay bạn tự đổi về Nắm Đấm (#4).",
+                "Kiếm Unit 2 (#52) ở đâu? Thuộc bể rơi Epic (Hồng) — nguồn dễ ra nhất: Tháp Phong Ấn (E#160, trọng số Epic = 800, gọi bằng Tarot Tòa Tháp #62), Máy Gacha bóng Hồng (E#199, trọng số Epic = 800), quái vùng Dung Nham (Viêm Ma, Tinh Linh Long, Pháp Sư Bộc Viêm), Cuồng Tín Tháp, hoặc Boss Ác Ma Dục Vọng (Map053)."
+              ],
+              "refs": [
+                { "kind": "weapon", "id": 52, "note": "PHẢI CẦM TRÊN TAY (bị tiêu hao)" },
+                { "kind": "item", "id": 62, "note": "Gọi Tháp Phong Ấn farm Epic" }
+              ]
+            },
+            {
+              "badge": "Nhánh 2/3 · Không mất đồ",
+              "badgeTone": "success",
+              "title": "Nâng cấp: Phát Hiện Boss (Skill #23)",
+              "location": "Kích hoạt tự động khi đang ở trong Vực Sâu",
+              "condition": "Đang đeo Unit I Nexus (#100) + Có Sổ Tay Mạo Hiểm Giả (#2) trong balo",
+              "summary": "Mở HUD theo dõi trạng thái khả dụng và số ngày đếm ngược hồi sinh của toàn bộ các Boss tuyến chính.",
+              "steps": [
+                "Điều kiện: Chỉ cần giữ Sổ Tay Mạo Hiểm Giả (Item #2) trong balo (nhận sẵn ngay từ lúc khởi tạo game ở CE#1) và bước ra Vực Sâu khi đang đeo Unit I Nexus.",
+                "✅ KHÔNG bị tiêu hao: Sổ Tay Mạo Hiểm Giả vẫn còn nguyên trong balo sau khi nâng cấp."
+              ],
+              "refs": [
+                { "kind": "item", "id": 2, "note": "Để trong balo (không mất)" }
+              ]
+            },
+            {
+              "badge": "Nhánh 3/3 · Tiêu hao",
+              "badgeTone": "warning",
+              "title": "Nâng cấp: Hiển thị HP Kẻ Địch (Skill #24)",
+              "location": "Kích hoạt tự động khi đang ở trong Vực Sâu",
+              "condition": "Đang đeo Unit I Nexus (#100) + ĐANG ĐEO trang bị Ma Nhãn (#75)",
+              "summary": "Hiển thị thanh máu (HP bar) của quái vật và Boss ngay khi đánh trúng.",
+              "steps": [
+                "Điều kiện bắt buộc: Phải trang bị Ma Nhãn (Armor #75) vào ô Trang bị trên người cùng lúc đang đeo Unit I Nexus.",
+                "⚠ Lưu ý tiêu hao: Ma Nhãn (#75) sẽ bị tiêu hao mất sau khi hợp nhất! Nếu muốn giữ Chân Thị (nhìn đồ ẩn trong cỏ cao) và sự kiện phòng tắm, hãy farm thêm 1 cái nữa (hoặc tạo thêm trong Save Editor).",
+                "Kiếm Ma Nhãn (#75) ở đâu? Dùng lá bài Tarot Nữ Tư Tế Tối Cao (Item #48) để mở Cổng Thánh Đường Sa Ngã (Map053) → đánh Boss Ác Ma Dục Vọng / Azazel (E#161). Bảng rơi 90% có trọng số Ma Nhãn = 60 (~51% rơi ngay mỗi lần hạ!), ngoài ra nằm trong bể SupportGear."
+              ],
+              "refs": [
+                { "kind": "armor", "id": 75, "note": "PHẢI ĐEO TRÊN NGƯỜI (bị tiêu hao)" },
+                { "kind": "item", "id": 48, "note": "Mở Cổng Thánh Đường Sa Ngã" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "2. Nâng cấp, Tiến hóa & Bảo vệ Trang bị đặc biệt khác",
+          "cards": [
+            {
+              "badge": "Tiến hóa Servant",
+              "badgeTone": "accent",
+              "title": "Tiến hóa Heo Đất (#37) → Heo Đất Tham Lam (#38)",
+              "location": "Bất kỳ bản đồ nào trong Vực Sâu",
+              "condition": "Tổng tiền Heo Đất nhặt được đạt 1.000.000 G",
+              "summary": "Khi đeo Heo Đất (#37), nó sẽ chạy theo nhặt tiền rơi trên đất. Khi tổng tiền tích lũy (SelfVar [1, 110, 'deposit']) đạt mốc 1.000.000 G, Heo Đất tự động tiến hóa thành Heo Đất Tham Lam (#38) cực mạnh!",
+              "steps": [
+                "⚠ Rủi ro: Nếu để quái đánh vỡ Heo Đất trước khi tiến hóa, trang bị sẽ bị hủy và mất 20%–50% tiền gửi bên trong.",
+                "Mẹo chống vỡ: Vào tab Chỉnh Save → Vũ khí & Trang bị → bật công tắc 'Không tự phá hủy' cho Heo Đất (#37) để giữ trang bị an toàn."
+              ],
+              "refs": [
+                { "kind": "armor", "id": 37, "note": "Dạng gốc (dễ bị đánh vỡ)" },
+                { "kind": "armor", "id": 38, "note": "Dạng tiến hóa (1.000.000 G)" }
+              ]
+            },
+            {
+              "badge": "Luyện kim Rubedo",
+              "badgeTone": "accent",
+              "title": "Luyện Elixir Rubrum (#197) & Nhuộm Đỏ Vũ Khí",
+              "location": "Map051 Cổng Tinh Tú (ev#2 Bệ luyện kim)",
+              "condition": "Triệu hồi Cổng Tinh Tú bằng Tarot Ngôi Sao (#63)",
+              "summary": "Elixir Rubrum (#197) là mục tiêu chính được nhắc tới trong hướng dẫn đầu game. Khi kích hoạt trạng thái Rubedo (switchRubedo), các vũ khí dưới phẩm Hoàng Kim được tạo ra sẽ được Nhuộm Đỏ: nâng 1 bậc màu phẩm chất và cộng thêm +200 đến +400 độ bền.",
+              "steps": [
+                "Dùng lá bài Tarot Ngôi Sao (#63) để triệu hồi Cổng Tinh Tú và bước vào Map051.",
+                "Tương tác với bệ luyện kim (ev#2) để luyện thành Elixir Rubrum (#197)."
+              ],
+              "refs": [
+                { "kind": "item", "id": 197, "note": "Thành phẩm luyện kim" },
+                { "kind": "item", "id": 63, "note": "Mở Cổng Tinh Tú (Map051)" }
+              ]
+            },
+            {
+              "badge": "Sửa vũ khí",
+              "badgeTone": "success",
+              "title": "Sửa độ bền vũ khí bằng Cái Đe (#1) & Búa Rèn (#22)",
+              "location": "Ngay trong Vực Sâu (CE#307)",
+              "condition": "Đeo Cái Đe (#1) + cầm Búa Rèn (#22)",
+              "summary": "Kết hợp trang bị Cái Đe (#1) và vũ khí bất hoại Búa Rèn (#22) cho phép triệu hồi Đe Rèn sửa lại độ bền các vũ khí sắp hỏng ngay giữa chuyến thám hiểm.",
+              "refs": [
+                { "kind": "armor", "id": 1, "note": "Cái Đe" },
+                { "kind": "weapon", "id": 22, "note": "Búa Rèn (Bất hoại gốc)" }
+              ]
+            },
+            {
+              "badge": "Trang bị tự hủy",
+              "badgeTone": "warning",
+              "title": "Chống tự phá hủy cho Búp bê thời tiết & Đồ dùng 1 lần",
+              "location": "Chỉnh Save → Vũ khí & Trang bị → Công tắc 'Không tự phá hủy'",
+              "condition": "Hỗ trợ mọi trang bị (đặc biệt #125–#128, #26, #37, #50, #81)",
+              "summary": "Các trang bị như Búp bê cầu Nắng Gắt (#125), Nắng Đẹp (#126), Mây (#127), Mưa (#128) mặc định bị xóa sau 1 ngày đổi thời tiết; Lông Vũ Phượng Hoàng (#26) biến mất sau khi hồi sinh; Khoai Tây Chiên (#50) biến mất khi bị hải âu ăn hết độ bền; Mistilteinn's Assistance (#81) biến mất khi kiếm linh chết.",
+              "steps": [
+                "Mở tab Chỉnh Save → Vũ khí & Trang bị → tìm trang bị cần giữ → bật công tắc 'Không tự phá hủy' (hoặc bấm nút 'Chống tự hủy' trên góc phải để bật 1 lần cho tất cả!).",
+                "Cơ chế thông minh: Khi game tự hủy trang bị, hệ thống tự động khôi phục & đeo lại đúng trang bị đó (kể cả hồi độ bền Khoai Tây Chiên và bộ đếm hồi sinh Phượng Hoàng). Khi bạn tự tháo thủ công trong túi đồ, trang bị vẫn ở yên trong túi như bình thường!"
+              ],
+              "refs": [
+                { "kind": "armor", "id": 125, "note": "Ép trời Nắng Gắt" },
+                { "kind": "armor", "id": 126, "note": "Ép trời Nắng Đẹp" },
+                { "kind": "armor", "id": 127, "note": "Ép trời Mây" },
+                { "kind": "armor", "id": 128, "note": "Ép trời Mưa" },
+                { "kind": "armor", "id": 26, "note": "Hồi sinh vô hạn khi bật!" },
+                { "kind": "armor", "id": 50, "note": "Tự hồi độ bền 10/10!" },
+                { "kind": "armor", "id": 81, "note": "Kiếm linh chết không mất!" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DeepBosses",
+      "group": "deep",
+      "type": "deep",
+      "title": {
+        "vi": "Boss & Vị trí xuất hiện",
+        "en": "Bosses & Spawn Locations",
+        "cn": "全BOSS位置与刷新条件"
+      },
+      "subtitle": "Đầy đủ 11 Boss trong bảng keyBossData (QJ-MPMZLib-Bosses.js + Map001 + Enemies.json)",
+      "notes": [
+        {
+          "vi": "Quy tắc hồi sinh: Mọi Boss chính sau khi bị hạ đều có thời gian hồi sinh 7 ngày (ngày hiện tại + 7). Mẹo: Dùng lá bài Tarot Thế Giới (Item #67) sẽ reset hồi sinh TOÀN BỘ Boss ngay lập tức mà không cần chờ 7 ngày!"
+        }
+      ],
+      "sections": [
+        {
+          "title": "Boss Tuyến Chính (6 Boss — tính tiến độ cốt truyện)",
+          "cards": [
+            {
+              "badge": "Boss Chính · Hồi sinh 7 ngày",
+              "badgeTone": "accent",
+              "title": "Kẻ Thống Trị / Bát Uyển Chi Phối Giả (Event #40)",
+              "location": "Map048 Đường Dạo Mạo Hiểm 4 → Xoáy Nước → Map012 Mặt Biển",
+              "condition": "SelfSwitch [1, 40, 'A'] (mở sẵn từ đầu) + Câu/nổ cá vùng nước Map048 gọi đủ 4 lần Xúc tu mở Xoáy Nước",
+              "summary": "Đánh thức Xúc tu ở vùng nước Map048 để mở Xoáy Nước dẫn ra chiến trường Mặt Biển (Map012). Hạ toàn bộ xúc tu của Kẻ Thống Trị để kết liễu Boss.",
+              "refs": [
+                { "kind": "item", "id": 128, "note": "Rơi 95% (Xúc Tu)" },
+                { "kind": "armor", "id": 76, "note": "Nhẫn Kẻ Thống Trị" },
+                { "kind": "weapon", "id": 34, "note": "Trượng Thủy Long Ngâm" },
+                { "kind": "weapon", "id": 42, "note": "Đoạt Hồn Liềm Den" }
+              ]
+            },
+            {
+              "badge": "Boss Chính · Hồi sinh 7 ngày",
+              "badgeTone": "accent",
+              "title": "Ma Kiếm Mistilteinn (Event #46)",
+              "location": "Map048 Đường Dạo Mạo Hiểm 4 — cạnh bia đá tọa độ (6, 51)",
+              "condition": "Mở khóa SelfSwitch [1, 46, 'A'] qua chuỗi thành tựu diệt quái (CE#137)",
+              "summary": "Bị phong ấn cạnh bia đá cổ ở góc Tây Nam Map048. HP 1.800+ (giai đoạn đầu bị đánh văng rồi giải phong ấn thức tỉnh). Đánh bại để nhận thanh Ma Kiếm và phiên bản kiếm linh đồng hành cực mạnh.",
+              "refs": [
+                { "kind": "weapon", "id": 37, "note": "Ma Kiếm Mistilteinn (Đỏ)" },
+                { "kind": "armor", "id": 81, "note": "Kiếm linh bay theo đánh quái" }
+              ]
+            },
+            {
+              "badge": "Boss Chính · Hồi sinh 7 ngày",
+              "badgeTone": "accent",
+              "title": "Thỏ Trắng Hộp Vườn (Event #59)",
+              "location": "Map056 Rừng Di Tích 7 (đi từ Map062 Đường Dạo Mạo Hiểm 3)",
+              "condition": "Nhổ củ Cà Rốt đặc biệt mọc ở khu vực 14 trong Map056",
+              "summary": "HP gốc 1.600 (tăng mạnh dần theo số lần bị hạ, tối đa 5 cấp). Thường xuyên chui hang thỏ dịch chuyển né đòn — nên dùng vũ khí tầm rộng hoặc bẫy.",
+              "refs": [
+                { "kind": "weapon", "id": 54, "note": "Đại Kiếm Cà Rốt" },
+                { "kind": "weapon", "id": 55, "note": "Cà Rốt Băng Giá" },
+                { "kind": "weapon", "id": 56, "note": "Cà Rốt Mốc" },
+                { "kind": "armor", "id": 40, "note": "Đồng Phục Hầu Gái" },
+                { "kind": "armor", "id": 41, "note": "Tai Thỏ Moe" },
+                { "kind": "item", "id": 104, "note": "Cà Rốt" }
+              ]
+            },
+            {
+              "badge": "Boss Chính · Hồi sinh 7 ngày",
+              "badgeTone": "accent",
+              "title": "Hồng Thú Cuồng Loạn (Event #80)",
+              "location": "Map050 Hầm Mộ Bị Lãng Quên 3 (đi từ Map005 Hầm Mộ 2)",
+              "condition": "Tương tác bệ triệu hồi tại tọa độ (11, 21) khi hết hồi sinh",
+              "summary": "HP gốc 2.000 (tăng theo số lần hạ tối đa 5 cấp). Ra đòn gầm thét và lao tới tốc độ cao trong không gian hầm mộ.",
+              "refs": [
+                { "kind": "weapon", "id": 81, "note": "Kiếm Ô Uế" },
+                { "kind": "weapon", "id": 107, "note": "Cung Huyết Liệt" },
+                { "kind": "armor", "id": 6, "note": "Khởi Nguồn Của Tai Ương" }
+              ]
+            },
+            {
+              "badge": "Boss Chính · Hồi sinh 7 ngày",
+              "badgeTone": "accent",
+              "title": "Tượng Đá Hộ Vệ / Guardian Golem (Event #126)",
+              "location": "Map073 Khu Vực Đang Phát Triển 6 — tọa độ (21, 52)",
+              "condition": "Phá tảng Cự Nham Chướng Ngại (4.000 HP) tại Map061 (31, 24) để mở đường vào Map073",
+              "summary": "Giai đoạn 1 có 400 HP, sau khi vỡ lớp vỏ sẽ biến hình thành Boss Golem thực thụ với 4.000 HP và chỉ số Bất Động 99.",
+              "refs": [
+                { "kind": "armor", "id": 83, "note": "Guardian's Core (90% bảng rơi)" },
+                { "kind": "item", "id": 314, "note": "Hỏa Linh Thạch" }
+              ]
+            },
+            {
+              "badge": "Boss Chính · Tập kích",
+              "badgeTone": "warning",
+              "title": "Long Nương — Hồng Liên Chi Diễm Sela (Event #124)",
+              "location": "Chuỗi bản đồ Đại Tiêu Nhiệt Dung Nham Đới 1–8 (Map055, 008, 023, 068–072)",
+              "condition": "Xuất hiện dạng Tập Kích trên không (Flyby) khi đi trong vùng Dung Nham",
+              "summary": "HP 3.000. Lượng máu đã gây ra được lưu lại trong cùng ngày nếu cô ấy bay đi — bạn có thể đuổi đánh tiếp ở các khu dung nham kế tiếp để hạ gục!",
+              "refs": [
+                { "kind": "item", "id": 91, "note": "Young Dragon Tail (96%)" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Boss Ẩn & Boss Đặc Biệt (5 Boss)",
+          "cards": [
+            {
+              "badge": "Boss Ẩn · Farm Ma Nhãn",
+              "badgeTone": "success",
+              "title": "Ác Ma Dục Vọng / Azazel (Event #29, E#161)",
+              "location": "Map053 Thánh Đường Sa Ngã",
+              "condition": "Dùng lá bài Tarot Nữ Tư Tế Tối Cao (#48) ở nơi trống trong Vực Sâu để mở Cổng Thánh Đường Sa Ngã",
+              "summary": "Nguồn farm quan trọng bậc nhất để nâng cấp Unit I Nexus! Bảng rơi 90% có trọng số Ma Nhãn (#75) = 60 (~51% ra ngay Ma Nhãn), kèm vũ khí pháp khí và đồ Epic/Legendary.",
+              "refs": [
+                { "kind": "item", "id": 48, "note": "Lá bài triệu hồi cổng vào" },
+                { "kind": "armor", "id": 75, "note": "Ma Nhãn (nâng Unit I Nexus!)" },
+                { "kind": "weapon", "id": 66, "note": "Nghi Thức Ngự Trụ" },
+                { "kind": "armor", "id": 84, "note": "It's Almost Time!" }
+              ]
+            },
+            {
+              "badge": "Boss Ẩn · Câu / Nổ cá",
+              "badgeTone": "accent",
+              "title": "Vua Cá Sacabambaspis (Event #28, E#117)",
+              "location": "Bất kỳ vùng nước rộng (waterArea > 20, ví dụ hồ ở Map048)",
+              "condition": "Đạt Ngư Lực > 10.000 khi câu cá hoặc ném bom nổ cá xuống nước",
+              "summary": "Khi Ngư Lực vượt mốc 10.000, Vua Cá cổ đại sẽ có tỷ lệ nhảy vọt lên khỏi mặt nước (tỷ lệ tăng thêm +1 mỗi 100 Ngư Lực dư). Hạ gục để nhận Servant huyền thoại.",
+              "refs": [
+                { "kind": "armor", "id": 44, "note": "Servant ◉▽◉ (rơi chắc chắn)" }
+              ]
+            },
+            {
+              "badge": "Boss Ẩn · Cửa hàng di động",
+              "badgeTone": "accent",
+              "title": "Xe Mèo / Trà Hội Tốc Đệ (Event #41, E#188)",
+              "location": "Bất kỳ bản đồ mở nào trong Vực Sâu",
+              "condition": "Gọi ngay bằng Tarot Chiến Xa (#53) HOẶC 10% tự xuất hiện ở vùng 110 vào ngày trời đẹp (không mưa, không nắng gắt; tối đa 1 lần/ngày)",
+              "summary": "Bình thường là xe bán hàng di động siêu tiện. Nếu tấn công phá xe (25.000 HP) sẽ biến thành Boss và rơi cơn mưa chiến lợi phẩm gồm Tarot, Cá, Jack Bomb, Heo Đất và nhiều nguyên liệu quý!",
+              "refs": [
+                { "kind": "item", "id": 53, "note": "Gọi Xe Mèo ngay lập tức" },
+                { "kind": "armor", "id": 37, "note": "Heo Đất" },
+                { "kind": "item", "id": 70, "note": "Jack Bomb" }
+              ]
+            },
+            {
+              "badge": "Boss Ẩn · Ngẫu nhiên",
+              "badgeTone": "warning",
+              "title": "ASABA (Event #8)",
+              "location": "Xuất hiện ngẫu nhiên trong Vực Sâu (CE#75)",
+              "condition": "Chọc giận / lấy quả dâu tây quý giá của ASABA khi bắt gặp",
+              "summary": "Khi bắt gặp ASABA trên đường thám hiểm, động vào quả dâu tây sẽ khiến cô ấy nổi giận tung tuyệt kỹ tối thượng. Đánh bại để nhận quả dâu và trang bị đặc biệt.",
+              "refs": [
+                { "kind": "item", "id": 122, "note": "Dâu Tây Của ASABA" },
+                { "kind": "armor", "id": 57, "note": "Giành Lại Tình Yêu!!" }
+              ]
+            },
+            {
+              "badge": "Boss Ẩn · 99.999.999 HP",
+              "badgeTone": "warning",
+              "title": "Bù Nhìn Tập Luyện (Event #110, E#4)",
+              "location": "Map018 Đường Dạo Mạo Hiểm — tọa độ (14, 17)",
+              "condition": "Có sẵn ngay lối vào Vực Sâu — phá hủy được lượng máu 99.999.999 HP",
+              "summary": "Đứng sẵn ngay đầu Map018 để test sát thương. Tuy có 99.999.999 HP nhưng vẫn có thể bị đánh bại bằng combo sát thương cực đại / vũ khí chỉnh chỉ số để nhận Trái Tim Bù Nhìn.",
+              "refs": [
+                { "kind": "armor", "id": 70, "note": "Trái Tim Bù Nhìn" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DeepItems",
+      "group": "deep",
+      "type": "deep",
+      "title": {
+        "vi": "Vật phẩm hiếm & Bản đồ ẩn",
+        "en": "Rare Items & Secret Maps",
+        "cn": "稀有物品来源与隐藏地图"
+      },
+      "subtitle": "Tổng hợp bản đồ ẩn, cửa hàng bí mật và nguồn farm nguyên liệu chuẩn theo dữ liệu map & loot table",
+      "sections": [
+        {
+          "title": "1. Các Bản Đồ Bí Mật & Đường Vào",
+          "cards": [
+            {
+              "badge": "Map009",
+              "badgeTone": "accent",
+              "title": "Nibelungen (尼伯龙根) — Nơi lấy Unit I Nexus",
+              "location": "Đi từ Map018 Đường Dạo Mạo Hiểm → mép Đông tọa độ (36, 13)",
+              "condition": "Vào được ngay khi xuống Vực Sâu",
+              "summary": "Khu di tích công nghệ cổ chứa cỗ máy Mecha (16, 7). Tương tác với Mecha sẽ mở điểm nhặt trang bị cốt lõi Unit I Nexus (#100).",
+              "refs": [
+                { "kind": "armor", "id": 100, "note": "Unit I Nexus" }
+              ]
+            },
+            {
+              "badge": "Map051 & Map067",
+              "badgeTone": "accent",
+              "title": "Cổng Tinh Tú (Map051) & Vương Quốc Kỳ Diệu (Map067)",
+              "location": "Dùng Tarot Ngôi Sao (#63) → Map051 → Cổng Dị Giới (ev#5) → Map067",
+              "condition": "Vào Map067 qua Cổng Dị Giới ở Map051 khi đạt điều kiện thăm viếng",
+              "summary": "Map051 là khu vực kho lưu trữ đồ an toàn và nơi luyện Elixir Rubrum (#197). Cổng Dị Giới dẫn sang Map067 (bệnh viện kỳ lạ có Trang phục Y tá và Lá thư của Y tá trưởng).",
+              "refs": [
+                { "kind": "item", "id": 63, "note": "Tarot Ngôi Sao" },
+                { "kind": "item", "id": 197, "note": "Elixir Rubrum" }
+              ]
+            },
+            {
+              "badge": "Map053",
+              "badgeTone": "accent",
+              "title": "Thánh Đường Sa Ngã (堕落の聖堂)",
+              "location": "Dùng Tarot Nữ Tư Tế Tối Cao (#48) tại bãi trống trong Vực Sâu",
+              "condition": "Mất 1 lá Nữ Tư Tế Tối Cao (#48) để triệu hồi Cổng Ác Ma (ev#104)",
+              "summary": "Nơi ẩn náu của Boss Ác Ma Dục Vọng (E#161 — nguồn rơi chính của Ma Nhãn #75). Ngoài ra điểm thu thập ev#20 trong Thánh Đường cho sẵn trang bị Lòng Thương Xót Của Thánh Nữ (#56).",
+              "refs": [
+                { "kind": "item", "id": 48, "note": "Mở cổng Thánh Đường" },
+                { "kind": "armor", "id": 75, "note": "Ma Nhãn (từ Boss E#161)" },
+                { "kind": "armor", "id": 56, "note": "Lòng Thương Xót Của Thánh Nữ (nhặt sẵn)" }
+              ]
+            },
+            {
+              "badge": "Map064 / Map065",
+              "badgeTone": "accent",
+              "title": "Nhà Săn 1F & Tầng Hầm B1 (狩猟小屋)",
+              "location": "Map049 Đường Dạo Mạo Hiểm 2 → Cửa nhà ev#13 → Hầm ev#4",
+              "condition": "Mở khóa cửa ev#13 (SelfSwitch B/C) ở Map049",
+              "summary": "Chứa nhiều bình cổ, điểm thu thập tài nguyên và kho đồ ẩn ở tầng hầm B1.",
+              "refs": []
+            }
+          ]
+        },
+        {
+          "title": "2. Nguồn Farm Vật Phẩm Quý & Cửa Hàng",
+          "cards": [
+            {
+              "badge": "Farm Epic / Hồng",
+              "badgeTone": "success",
+              "title": "Tháp Phong Ấn (E#160) & Máy Gacha (ev#32)",
+              "location": "Triệu hồi bằng Tarot Tòa Tháp (#62) / Máy Gacha có sẵn ở Map018 (19, 4)",
+              "condition": "Tháp Phong Ấn tự xuất hiện khi đủ Hào Quang Vực Sâu hoặc gọi bằng bài Tarot",
+              "summary": "Hai mỏ vàng lớn nhất để săn đồ Hồng (Epic — gồm Unit 2 #52) và Hoàng Kim (Legendary). Tháp Phong Ấn có trọng số Epic = 800, Legendary = 100; Gacha bóng Hồng (E#199) có Epic = 800; Gacha bóng Vàng (E#200) có Legendary = 450.",
+              "refs": [
+                { "kind": "item", "id": 62, "note": "Gọi Tháp Phong Ấn" },
+                { "kind": "weapon", "id": 52, "note": "Unit 2 (Epic pool)" }
+              ]
+            },
+            {
+              "badge": "Vùng Dung Nham",
+              "badgeTone": "warning",
+              "title": "Điểm Thu Thập Vùng Dung Nham (E#44)",
+              "location": "Chuỗi bản đồ Đại Tiêu Nhiệt Dung Nham Đới (Map055, 008, 023, 068–072)",
+              "condition": "Nên đeo Nhẫn Hoả Ngục (#73) hoặc bật Bất tử khi đi sâu",
+              "summary": "Rơi trực tiếp Búp bê cầu Nắng Gắt (#125), Lông Vũ Phượng Hoàng (#26), Nhẫn Hoả Ngục (#73), Tarot Mặt Trời (#65), Ớt Tử Thần (#150) và Hỏa Linh Thạch (#314).",
+              "refs": [
+                { "kind": "armor", "id": 125, "note": "Búp bê cầu Nắng Gắt" },
+                { "kind": "armor", "id": 26, "note": "Lông Vũ Phượng Hoàng" },
+                { "kind": "armor", "id": 73, "note": "Nhẫn Hoả Ngục" },
+                { "kind": "item", "id": 65, "note": "Tarot Mặt Trời" },
+                { "kind": "item", "id": 150, "note": "Ớt Tử Thần" },
+                { "kind": "item", "id": 314, "note": "Hỏa Linh Thạch" }
+              ]
+            },
+            {
+              "badge": "Búp bê thời tiết",
+              "badgeTone": "accent",
+              "title": "Cách kiếm đủ 4 Búp bê cầu thời tiết (#125–#128)",
+              "location": "Rương, bình cổ, Gacha bóng Trắng/Xanh & Vùng Dung Nham",
+              "condition": "Nằm trong bể Common / Uncommon / ServantGear",
+              "summary": "Cả 4 búp bê (Nắng Gắt #125, Nắng Đẹp #126, Mây #127, Mưa #128) đều thuộc bể Common + Uncommon + ServantGear nên dễ rơi từ rương, bình trong Vực Sâu hoặc quay Gacha bóng Trắng/Xanh. Riêng #125 còn rơi trực tiếp ở điểm thu thập Dung Nham (E#44).",
+              "refs": [
+                { "kind": "armor", "id": 125, "note": "Nắng Gắt (S[123]=ON)" },
+                { "kind": "armor", "id": 126, "note": "Nắng Đẹp" },
+                { "kind": "armor", "id": 127, "note": "Trời Mây" },
+                { "kind": "armor", "id": 128, "note": "Trời Mưa" }
+              ]
+            },
+            {
+              "badge": "Cửa hàng bí mật",
+              "badgeTone": "accent",
+              "title": "Cửa Hàng Bí Mật của Aki (ev#94) & Xe Mèo (ev#41)",
+              "location": "Xuất hiện ngẫu nhiên trong Vực Sâu (reset mỗi ngày)",
+              "condition": "Aki: SelfSwitch [1, 94, 'D'] reset mỗi sáng · Xe Mèo: ngày trời đẹp (10%) hoặc Tarot #53",
+              "summary": "Mỗi ngày mới hệ thống sẽ reset lại trạng thái xuất hiện của Cửa Hàng Aki và Xe Mèo. Dùng Búp bê cầu Nắng Đẹp (#126) trước khi ngủ giúp tăng tối đa cơ hội gặp sự kiện ngày nắng đẹp!",
+              "refs": [
+                { "kind": "armor", "id": 126, "note": "Ép trời Nắng Đẹp" },
+                { "kind": "item", "id": 53, "note": "Gọi Xe Mèo" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DeepEvents",
+      "group": "deep",
+      "type": "deep",
+      "title": {
+        "vi": "Sự kiện, Thời tiết & Tarot",
+        "en": "Events, Weather & Tarot",
+        "cn": "每日事件、天气与塔罗机制"
+      },
+      "subtitle": "Cơ chế ẩn điều khiển chu kỳ ngày mới, thời tiết, Ma Nhãn trong SLG và sức mạnh bài Tarot",
+      "sections": [
+        {
+          "title": "1. Chu Kỳ Qua Ngày & Điều Khiển Thời Tiết (shiroin_chahuiUtil.js)",
+          "cards": [
+            {
+              "badge": "Qua ngày mới",
+              "badgeTone": "accent",
+              "title": "Những gì xảy ra mỗi sáng khi bạn ngủ qua ngày",
+              "location": "chahuiUtil.customWeatherConditionChanges()",
+              "condition": "Tự chạy mỗi khi chuyển sang ngày mới",
+              "summary": "Hiểu rõ chu kỳ reset hàng ngày giúp bạn canh chuẩn sự kiện SLG và tối ưu thu nhập:",
+              "steps": [
+                "1. Dự báo & Búp bê thời tiết: Game lấy thời tiết từ hàng đợi 7 ngày (Array #30). Nếu đang đeo Búp bê thời tiết, thứ tự ghi đè là: #126 (Nắng Đẹp) → #127 (Mây) → #125 (Nắng Gắt, bật cờ S[123]) → #128 (Mưa). Nếu đeo nhiều con cùng lúc, con đứng sau trong thứ tự này sẽ quyết định thời tiết!",
+                "2. Thưởng Staking Tủ Lạnh: Đồ uống cất trong tủ lạnh tự sinh lãi thưởng mỗi sáng (getFridgeStatsDescription).",
+                "3. Tâm trạng Em gái: Tự động giảm 1 điểm Tim Đen (BlackHeart - 1) và tính lại cấp độ Hối Lộ hàng ngày.",
+                "4. Reset công tắc ngày: Reset Xe Mèo, Shop Aki, Tháp Phong Ấn, số lần nhổ tóc ngố (ahogePulled), hỏi quần lót, làm nũng, lén nhìn bị phát hiện, thức khuya phòng khách, Em gái dậy sớm (S[124]) và Bánh Pudding Sushi (S[440])."
+              ],
+              "refs": [
+                { "kind": "armor", "id": 125, "note": "Gọi ngày Nắng Gắt (sự kiện mùa hè/bể bơi)" },
+                { "kind": "armor", "id": 128, "note": "Gọi ngày Mưa (quái/sự kiện trời mưa)" }
+              ]
+            },
+            {
+              "badge": "Bí mật SLG & Khám phá",
+              "badgeTone": "success",
+              "title": "Công dụng ẩn của Ma Nhãn (#75) ngoài Unit I Nexus",
+              "location": "Phòng Tắm (Map006) & Bụi cỏ cao trong Vực Sâu (Shiroin_TallGrass.js)",
+              "condition": "Sở hữu hoặc đeo Ma Nhãn (#75)",
+              "summary": "Đừng chỉ dùng Ma Nhãn để nâng Unit I Nexus rồi bỏ qua! Mã nguồn kiểm tra Ma Nhãn (#75) ở rất nhiều nơi:",
+              "steps": [
+                "Khám phá Vực Sâu: Đeo Ma Nhãn kích hoạt Chân Thị (trueSightEye) — hiện hào quang đánh dấu các bụi cỏ cao có giấu vật phẩm rơi.",
+                "Sự kiện Phòng Tắm (Map006 ev#4, ev#7, ev#9): Kiểm tra $gameParty.hasItem($dataArmors[75], true) để mở khóa góc nhìn/hiệu ứng đặc biệt khi tương tác trong phòng tắm!",
+                "Gợi ý: Hãy giữ thêm 1 chiếc Ma Nhãn thứ hai trong balo (hoặc bật 'Không tự phá hủy' cho nó trước khi nâng Unit I Nexus)."
+              ],
+              "refs": [
+                { "kind": "armor", "id": 75, "note": "Ma Nhãn (Chân Thị + Phòng Tắm)" }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "2. Bộ Bài Tarot Quyền Năng Nhất (CE#312)",
+          "cards": [
+            {
+              "badge": "Reset toàn bộ Boss",
+              "badgeTone": "success",
+              "title": "Thế Giới — The World (Item #67)",
+              "location": "Dùng trong Vực Sâu",
+              "condition": "Gọi hàm QJ.MPMZ.tl.resetBossRespawnDays()",
+              "summary": "Lá bài giá trị nhất cho người săn Boss: lập tức đưa thời gian hồi sinh của TẤT CẢ 11 Boss về 0 (kể cả xóa máu lưu trong ngày của Long Nương và reset Xúc tu hồ Map048) để bạn đánh lại ngay không cần ngủ 7 ngày!",
+              "refs": [
+                { "kind": "item", "id": 67, "note": "Reset hồi sinh mọi Boss ngay!" }
+              ]
+            },
+            {
+              "badge": "Triệu hồi Cổng & Boss",
+              "badgeTone": "accent",
+              "title": "Tứ Đại Lá Bài Triệu Hồi (#48, #53, #62, #63)",
+              "location": "Dùng tại khoảng đất trống trong Vực Sâu",
+              "condition": "Không bị vướng tường, quái hoặc vật cản xung quanh",
+              "summary": "Bốn lá bài mở khóa hầu hết nội dung ẩn quan trọng nhất trong game:",
+              "steps": [
+                "Nữ Tư Tế Tối Cao (#48): Mở Cổng Thánh Đường Sa Ngã (Map053) → đánh Azazel farm Ma Nhãn (#75).",
+                "Chiến Xa (#53): Gọi Xe Mèo Trà Hội Tốc Đệ (mua đồ hoặc phá xe farm thưởng lớn).",
+                "Tòa Tháp (#62): Triệu hồi Tháp Phong Ấn → farm đồ Hồng (Epic / Unit 2 #52) & Hoàng Kim.",
+                "Ngôi Sao (#63): Mở Cổng Tinh Tú (Map051 — kho đồ & luyện Elixir Rubrum #197) hoặc về Lửa Trại gần nhất."
+              ],
+              "refs": [
+                { "kind": "item", "id": 48, "note": "Cổng Thánh Đường (Map053)" },
+                { "kind": "item", "id": 53, "note": "Gọi Xe Mèo" },
+                { "kind": "item", "id": 62, "note": "Gọi Tháp Phong Ấn" },
+                { "kind": "item", "id": 63, "note": "Cổng Tinh Tú (Map051)" }
+              ]
+            },
+            {
+              "badge": "Mẹo sinh tồn",
+              "badgeTone": "success",
+              "title": "Chế độ Bất tử an toàn (Switch #100) & Không dính cờ ZAKO",
+              "location": "Chỉnh Save → Tổng quan / Nhân vật / Công tắc → Chế độ Bất tử",
+              "condition": "Switch S[100] = ON (QJ.MPMZ.tl.ex_isPlayerMuteki)",
+              "summary": "Nếu bị quái/Boss đánh chết dù đã tăng HP, hãy bật công tắc 'Chế độ Bất tử (Vô địch)' trong Save Editor. Công tắc S[100] chặn 100% sát thương & hiệu ứng đẩy lùi theo đúng hàm gốc của game, KHÔNG bị reset khi chuyển map hay ngủ qua ngày, và hoàn toàn KHÔNG kích hoạt cờ ZAKO (S[447]).",
+              "refs": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
